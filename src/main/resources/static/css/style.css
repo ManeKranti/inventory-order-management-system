@@ -1,0 +1,177 @@
+/* ---------- Colour scheme (one place to change the look of the whole application) ---------- */
+:root {
+    --ims-primary: #0d6efd;
+    --ims-success: #198754;
+    --ims-warning: #ffc107;
+    --ims-danger: #dc3545;
+    --ims-info: #0dcaf0;
+    --ims-purple: #6f42c1;
+    --ims-page-bg: #f4f6f9;
+}
+
+/* ---------- Login page ---------- */
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, #0d6efd 0%, #0a2e6e 100%);
+}
+
+.login-card {
+    border: 0;
+    border-radius: 1rem;
+}
+
+.login-icon {
+    font-size: 3rem;
+    color: var(--ims-primary);
+}
+
+/* ---------- Page layout: sidebar + top bar + content ---------- */
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* On small screens the sidebar slides in from the left (Bootstrap offcanvas) */
+.app-sidebar {
+    --bs-offcanvas-width: 250px;
+}
+
+@media (min-width: 992px) {
+    .app-sidebar {
+        width: 250px;
+        flex-shrink: 0;
+        min-height: 100vh;
+    }
+}
+
+.app-sidebar .nav-link {
+    color: #ced4da;
+}
+
+.app-sidebar .nav-link:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.app-sidebar .nav-link.active {
+    color: #ffffff;
+    background-color: var(--ims-primary);
+}
+
+/* Small group titles in the sidebar (Sales, Inventory, Administration) */
+.sidebar-heading {
+    list-style: none;
+    padding: 0.9rem 1rem 0.25rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8b95a5;
+}
+
+.app-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--ims-page-bg);
+}
+
+.app-topbar {
+    height: 60px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.app-content {
+    flex: 1 1 auto;
+    padding: 1.5rem;
+}
+
+/* ---------- Tables ---------- */
+.table-actions .btn {
+    margin-right: 0.15rem;
+}
+
+.table > thead.table-light th {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6c757d;
+}
+
+/* ---------- Dashboard summary cards ---------- */
+.stat-card {
+    position: relative;
+    border: 0;
+    border-left: 4px solid var(--stat-color, var(--ims-primary));
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: var(--stat-color, var(--ims-primary));
+    background-color: color-mix(in srgb, var(--stat-color, var(--ims-primary)) 12%, white);
+}
+
+/* ---------- Charts (dashboard and reports) ---------- */
+.chart-box {
+    position: relative;
+    height: 300px;
+}
+
+/* ---------- Report cards on the reports start page ---------- */
+.report-link-card {
+    position: relative;
+    border: 0;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.report-link-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+}
+
+/* ---------- Printing: only the report itself is printed ---------- */
+@media print {
+    .app-sidebar,
+    .app-topbar,
+    .no-print {
+        display: none !important;
+    }
+
+    .app-wrapper,
+    .app-main {
+        display: block;
+        background: #ffffff;
+    }
+
+    .app-content {
+        padding: 0;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #dee2e6 !important;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+}

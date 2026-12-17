@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Category')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar('categories')}"></div>
+
+    <div class="app-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+
+        <main class="app-content">
+            <h1 class="h3 mb-3">
+                <i class="bi bi-tags me-2 text-primary"></i>
+                <span th:text="${editMode} ? 'Edit Category' : 'Add Category'">Category</span>
+            </h1>
+
+            <div class="card shadow-sm" style="max-width: 640px;">
+                <div class="card-body p-4">
+
+                    <form th:action="${editMode} ? @{/categories/{id}(id=${categoryId})} : @{/categories}"
+                          th:object="${categoryForm}" method="post">
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                            <input type="text" id="name" class="form-control" th:field="*{name}"
+                                   th:errorclass="is-invalid" maxlength="100" required autofocus>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}"
+                                 th:errors="*{name}">Error</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" class="form-control" rows="3" th:field="*{description}"
+                                      th:errorclass="is-invalid" maxlength="255"></textarea>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('description')}"
+                                 th:errors="*{description}">Error</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Save
+                        </button>
+                        <a th:href="@{/categories}" class="btn btn-outline-secondary">Cancel</a>
+                    </form>
+
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

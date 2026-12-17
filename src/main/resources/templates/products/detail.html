@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Product Details')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar('products')}"></div>
+
+    <div class="app-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h1 class="h3 mb-0"><i class="bi bi-box me-2 text-primary"></i>Product Details</h1>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/products}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back to products
+                    </a>
+
+                    <!-- Stock operations (ADMIN only) -->
+                    <div class="dropdown" th:if="${isAdmin}">
+                        <button class="btn btn-outline-success dropdown-toggle" type="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-arrow-left-right me-1"></i>Stock
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" th:href="@{/stock/in(productId=${product.id})}">
+                                <i class="bi bi-box-arrow-in-down me-2"></i>Stock in</a></li>
+                            <li><a class="dropdown-item" th:href="@{/stock/out(productId=${product.id})}">
+                                <i class="bi bi-box-arrow-up me-2"></i>Stock out</a></li>
+                            <li><a class="dropdown-item" th:href="@{/stock/adjust(productId=${product.id})}">
+                                <i class="bi bi-sliders me-2"></i>Adjust quantity</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" th:href="@{/stock/history(keyword=${product.sku})}">
+                                <i class="bi bi-clock-history me-2"></i>Full stock history</a></li>
+                        </ul>
+                    </div>
+
+                    <a th:if="${isAdmin}" th:href="@{/products/{id}/edit(id=${product.id})}" class="btn btn-primary">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                    <button th:if="${isAdmin}" type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
+                            data-bs-target="#deleteModal"
+                            data-delete-hint="A product with stock or order history is hidden instead of erased, so old records stay correct."
+                            th:attr="data-delete-url=@{/products/{id}/delete(id=${product.id})},data-delete-name=${product.name}">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </button>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <h2 class="h4 mb-0" th:text="${product.name}">Product name</h2>
+                        <code th:text="${product.sku}">SKU</code>
+                        <span class="badge bg-warning text-dark" th:if="${product.lowStock}">Low stock</span>
+                    </div>
+
+                    <p class="text-muted" th:text="${product.description}">Description</p>
+
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Category</dt>
+                        <dd class="col-sm-9" th:text="${product.categoryName}">Category</dd>
+
+                        <dt class="col-sm-3">Supplier</dt>
+                        <dd class="col-sm-9" th:text="${product.supplierName != null} ? ${product.supplierName} : 'Not set'">Supplier</dd>
+
+                        <dt class="col-sm-3">Purchase price</dt>
+                        <dd class="col-sm-9">&#8377; <span
+                                th:text="${#numbers.formatDecimal(product.purchasePrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></dd>
+
+                        <dt class="col-sm-3">Selling price</dt>
+                        <dd class="col-sm-9">&#8377; <span
+                                th:text="${#numbers.formatDecimal(product.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></dd>
+
+                        <dt class="col-sm-3">Available quantity</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge" th:classappend="${product.lowStock} ? 'bg-danger' : 'bg-success'"
+                                  th:text="${product.quantity}">0</span>
+                        </dd>
+
+                        <dt class="col-sm-3">Minimum stock level</dt>
+                        <dd class="col-sm-9" th:text="${product.minStockLevel}">5</dd>
+
+                        <dt class="col-sm-3">Added on</dt>
+                        <dd class="col-sm-9" th:text="${#temporals.format(product.createdAt, 'dd MMM yyyy HH:mm')}">Date</dd>
+
+                        <dt class="col-sm-3">Last updated</dt>
+                        <dd class="col-sm-9 mb-0" th:text="${#temporals.format(product.updatedAt, 'dd MMM yyyy HH:mm')}">Date</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h2 class="h5 mb-0"><i class="bi bi-clock-history me-2"></i>Recent stock history</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th class="text-end">Change</th>
+                            <th class="text-end">Before</th>
+                            <th class="text-end">After</th>
+                            <th>Reason</th>
+                            <th>By</th>
+                            <th>Order</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="h : ${history}">
+                            <td th:text="${#temporals.format(h.createdAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                            <td><span class="badge text-bg-secondary" th:text="${h.transactionType}">TYPE</span></td>
+                            <td class="text-end fw-semibold"
+                                th:classappend="${h.quantityChange > 0} ? 'text-success' : 'text-danger'"
+                                th:text="${h.quantityChange > 0} ? '+' + ${h.quantityChange} : ${h.quantityChange}">0</td>
+                            <td class="text-end" th:text="${h.quantityBefore}">0</td>
+                            <td class="text-end" th:text="${h.quantityAfter}">0</td>
+                            <td th:text="${h.reason}">Reason</td>
+                            <td th:text="${h.performedByName}">User</td>
+                            <td th:text="${h.orderNumber}">Order</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(history)}">
+                            <td colspan="8" class="text-center text-muted py-3">No stock history yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:if="${isAdmin}">
+    <div th:replace="~{fragments/layout :: deleteModal}"></div>
+</th:block>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

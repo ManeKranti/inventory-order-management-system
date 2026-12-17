@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order Details')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar('orders')}"></div>
+
+    <div class="app-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h1 class="h3 mb-0"><i class="bi bi-receipt me-2 text-primary"></i>Order
+                        <span th:text="${order.orderNumber}">ORD</span></h1>
+                    <span class="badge fs-6"
+                          th:classappend="${order.status.name() == 'DELIVERED'} ? 'text-bg-success' : (${order.status.name() == 'CANCELLED'} ? 'text-bg-danger' : (${order.status.name() == 'SHIPPED'} ? 'text-bg-primary' : (${order.status.name() == 'CONFIRMED'} ? 'text-bg-info' : 'text-bg-warning')))"
+                          th:text="${order.status}">STATUS</span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/orders}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back to orders
+                    </a>
+
+                    <!-- The next status step (a small form with a CSRF token) -->
+                    <form th:each="s : ${order.nextStatuses}" th:action="@{/orders/{id}/status(id=${order.id})}"
+                          method="post" class="mb-0">
+                        <input type="hidden" name="status" th:value="${s}">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-arrow-right-circle me-1"></i>
+                            <span th:text="${s.name() == 'CONFIRMED'} ? 'Confirm order' : (${s.name() == 'SHIPPED'} ? 'Mark as shipped' : 'Mark as delivered')">Next</span>
+                        </button>
+                    </form>
+
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
+                            data-bs-target="#cancelOrderModal" th:if="${order.canCancel}">
+                        <i class="bi bi-x-circle me-1"></i>Cancel order
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-3">Customer</dt>
+                                <dd class="col-sm-9">
+                                    <a th:href="@{/customers/{id}(id=${order.customerId})}"
+                                       th:text="${order.customerName}">Customer</a>
+                                    (<span th:text="${order.customerPhone}">Phone</span>)
+                                </dd>
+
+                                <dt class="col-sm-3">Order date</dt>
+                                <dd class="col-sm-9" th:text="${#temporals.format(order.orderDate, 'dd MMM yyyy HH:mm')}">Date</dd>
+
+                                <dt class="col-sm-3">Created by</dt>
+                                <dd class="col-sm-9" th:text="${order.createdByName}">User</dd>
+
+                                <dt class="col-sm-3">Last updated</dt>
+                                <dd class="col-sm-9" th:text="${#temporals.format(order.updatedAt, 'dd MMM yyyy HH:mm')}">Date</dd>
+
+                                <dt class="col-sm-3">Notes</dt>
+                                <dd class="col-sm-9 mb-0" th:text="${order.notes != null} ? ${order.notes} : 'None'">Notes</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <dl class="row mb-0">
+                                <dt class="col-6">Subtotal</dt>
+                                <dd class="col-6 text-end">&#8377; <span
+                                        th:text="${#numbers.formatDecimal(order.subtotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></dd>
+
+                                <dt class="col-6">Discount</dt>
+                                <dd class="col-6 text-end">- &#8377; <span
+                                        th:text="${#numbers.formatDecimal(order.discountAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></dd>
+
+                                <dt class="col-6 fs-5">Total</dt>
+                                <dd class="col-6 text-end fs-5 fw-bold mb-0">&#8377; <span
+                                        th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h2 class="h5 mb-0"><i class="bi bi-box me-2"></i>Products in this order</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>SKU</th>
+                            <th>Product</th>
+                            <th class="text-end">Unit price</th>
+                            <th class="text-center">Quantity</th>
+                            <th class="text-end">Line total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="i : ${order.items}">
+                            <td><code th:text="${i.productSku}">SKU</code></td>
+                            <td>
+                                <a th:if="${i.productActive}" th:href="@{/products/{id}(id=${i.productId})}"
+                                   th:text="${i.productName}">Product</a>
+                                <span th:unless="${i.productActive}" th:text="${i.productName}">Product</span>
+                            </td>
+                            <td class="text-end">&#8377; <span
+                                    th:text="${#numbers.formatDecimal(i.unitPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                            <td class="text-center" th:text="${i.quantity}">1</td>
+                            <td class="text-end">&#8377; <span
+                                    th:text="${#numbers.formatDecimal(i.lineTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Cancel confirmation dialog (only when the current user may cancel this order) -->
+<div class="modal fade" id="cancelOrderModal" tabindex="-1" aria-labelledby="cancelOrderModalLabel"
+     aria-hidden="true" th:if="${order.canCancel}">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelOrderModalLabel">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>Cancel this order?
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1">Order <strong th:text="${order.orderNumber}">ORD</strong> will be cancelled.</p>
+                <p class="text-muted small mb-0">All products of this order are put back into stock. This cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep the order</button>
+                <form th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post" class="mb-0">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-1"></i>Yes, cancel the order
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

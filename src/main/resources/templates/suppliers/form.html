@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Supplier')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar('suppliers')}"></div>
+
+    <div class="app-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+
+        <main class="app-content">
+            <h1 class="h3 mb-3">
+                <i class="bi bi-truck me-2 text-primary"></i>
+                <span th:text="${editMode} ? 'Edit Supplier' : 'Add Supplier'">Supplier</span>
+            </h1>
+
+            <div class="card shadow-sm" style="max-width: 760px;">
+                <div class="card-body p-4">
+
+                    <form th:action="${editMode} ? @{/suppliers/{id}(id=${supplierId})} : @{/suppliers}"
+                          th:object="${supplierForm}" method="post">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Supplier name <span class="text-danger">*</span></label>
+                                <input type="text" id="name" class="form-control" th:field="*{name}"
+                                       th:errorclass="is-invalid" maxlength="150" required autofocus>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}"
+                                     th:errors="*{name}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="contactPerson" class="form-label">Contact person</label>
+                                <input type="text" id="contactPerson" class="form-control" th:field="*{contactPerson}"
+                                       th:errorclass="is-invalid" maxlength="100">
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('contactPerson')}"
+                                     th:errors="*{contactPerson}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">Phone <span class="text-danger">*</span></label>
+                                <input type="tel" id="phone" class="form-control" th:field="*{phone}"
+                                       th:errorclass="is-invalid" maxlength="20" required>
+                                <div class="form-text">10 to 13 digits. Spaces and hyphens are removed automatically.</div>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phone')}"
+                                     th:errors="*{phone}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" id="email" class="form-control" th:field="*{email}"
+                                       th:errorclass="is-invalid" maxlength="100">
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}"
+                                     th:errors="*{email}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" id="city" class="form-control" th:field="*{city}"
+                                       th:errorclass="is-invalid" maxlength="80">
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('city')}"
+                                     th:errors="*{city}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="address" class="form-label">Address</label>
+                                <input type="text" id="address" class="form-control" th:field="*{address}"
+                                       th:errorclass="is-invalid" maxlength="255">
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('address')}"
+                                     th:errors="*{address}">Error</div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Save
+                            </button>
+                            <a th:href="@{/suppliers}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

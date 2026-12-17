@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New Order')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar('orders')}"></div>
+
+    <div class="app-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+
+        <main class="app-content">
+            <h1 class="h3 mb-3"><i class="bi bi-cart-plus me-2 text-primary"></i>New Order</h1>
+
+            <!-- Messages that belong to the whole form (for example not enough stock) -->
+            <div class="alert alert-danger" role="alert" th:each="err : ${#fields.globalErrors()}"
+                 th:text="${err}">Error</div>
+
+            <form th:action="@{/orders}" th:object="${orderForm}" method="post" id="orderForm">
+                <div class="row g-3">
+
+                    <!-- Customer and product lines -->
+                    <div class="col-lg-8">
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-body p-4">
+                                <label for="customerId" class="form-label">Customer <span class="text-danger">*</span></label>
+                                <select id="customerId" class="form-select" th:field="*{customerId}"
+                                        th:errorclass="is-invalid" required>
+                                    <option value="">-- Select customer --</option>
+                                    <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.label}">Customer</option>
+                                </select>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('customerId')}"
+                                     th:errors="*{customerId}">Error</div>
+                                <div class="form-text">
+                                    New customer? <a th:href="@{/customers/new}">Register the customer first</a>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h2 class="h5 mb-0"><i class="bi bi-box me-2"></i>Products</h2>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="addItemButton">
+                                    <i class="bi bi-plus-lg me-1"></i>Add product
+                                </button>
+                            </div>
+
+                            <div class="card-body pb-0" th:if="${#fields.hasErrors('items')}">
+                                <div class="text-danger small" th:errors="*{items}">Error</div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th>Product</th>
+                                        <th style="width: 130px;">Quantity</th>
+                                        <th class="text-end" style="width: 140px;">Line total</th>
+                                        <th style="width: 60px;"></th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="itemRows">
+                                    <tr class="item-row" th:each="item, stat : *{items}">
+                                        <td>
+                                            <select class="form-select item-product"
+                                                    th:field="*{items[__${stat.index}__].productId}"
+                                                    th:errorclass="is-invalid" required>
+                                                <option value="">-- Select product --</option>
+                                                <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.label}"
+                                                        th:attr="data-price=${p.sellingPrice}">Product</option>
+                                            </select>
+                                            <div class="text-danger small mt-1"
+                                                 th:if="${#fields.hasErrors('items[__${stat.index}__].productId')}"
+                                                 th:errors="*{items[__${stat.index}__].productId}">Error</div>
+                                        </td>
+                                        <td>
+                                            <input type="number" min="1" class="form-control item-qty"
+                                                   th:field="*{items[__${stat.index}__].quantity}"
+                                                   th:errorclass="is-invalid" required>
+                                            <div class="text-danger small mt-1"
+                                                 th:if="${#fields.hasErrors('items[__${stat.index}__].quantity')}"
+                                                 th:errors="*{items[__${stat.index}__].quantity}">Error</div>
+                                        </td>
+                                        <td class="text-end">&#8377; <span class="item-line-total">0.00</span></td>
+                                        <td class="text-end">
+                                            <button type="button" class="btn btn-sm btn-outline-danger remove-row"
+                                                    title="Remove this line"><i class="bi bi-x-lg"></i></button>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Discount, notes and totals -->
+                    <div class="col-lg-4">
+                        <div class="card shadow-sm">
+                            <div class="card-body p-4">
+                                <div class="mb-3">
+                                    <label for="discountAmount" class="form-label">Discount amount</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">&#8377;</span>
+                                        <input type="number" step="0.01" min="0" id="discountAmount" class="form-control"
+                                               th:field="*{discountAmount}" th:errorclass="is-invalid">
+                                    </div>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('discountAmount')}"
+                                         th:errors="*{discountAmount}">Error</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="notes" class="form-label">Notes</label>
+                                    <textarea id="notes" class="form-control" rows="2" th:field="*{notes}"
+                                              th:errorclass="is-invalid" maxlength="255"></textarea>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('notes')}"
+                                         th:errors="*{notes}">Error</div>
+                                </div>
+
+                                <hr>
+
+                                <dl class="row mb-1">
+                                    <dt class="col-6">Subtotal</dt>
+                                    <dd class="col-6 text-end">&#8377; <span id="subtotalText">0.00</span></dd>
+                                    <dt class="col-6 fs-5">Total</dt>
+                                    <dd class="col-6 text-end fs-5 fw-bold">&#8377; <span id="totalText">0.00</span></dd>
+                                </dl>
+                                <p class="text-muted small">
+                                    This is a preview. The final amounts are calculated when you save the order.
+                                    Saving the order reduces the stock.
+                                </p>
+
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-check-lg me-1"></i>Create order
+                                </button>
+                                <a th:href="@{/orders}" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Blueprint for the rows added with the "Add product" button (used by js/order-form.js) -->
+            <template id="itemRowTemplate">
+                <tr class="item-row">
+                    <td>
+                        <select class="form-select item-product" name="items[__INDEX__].productId" required>
+                            <option value="">-- Select product --</option>
+                            <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.label}"
+                                    th:attr="data-price=${p.sellingPrice}">Product</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" min="1" class="form-control item-qty" name="items[__INDEX__].quantity"
+                               value="1" required>
+                    </td>
+                    <td class="text-end">&#8377; <span class="item-line-total">0.00</span></td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-row"
+                                title="Remove this line"><i class="bi bi-x-lg"></i></button>
+                    </td>
+                </tr>
+            </template>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/order-form.js}"></script>
+</body>
+</html>

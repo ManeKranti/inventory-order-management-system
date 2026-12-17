@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stock Operation')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar('stock')}"></div>
+
+    <div class="app-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+
+        <main class="app-content">
+            <h1 class="h3 mb-3">
+                <i class="bi bi-arrow-left-right me-2 text-primary"></i>
+                <span th:text="${operation == 'in'} ? 'Stock In' : 'Stock Out'">Stock</span>
+            </h1>
+
+            <div class="card shadow-sm" style="max-width: 680px;">
+                <div class="card-body p-4">
+
+                    <p class="text-muted" th:if="${operation == 'in'}">
+                        Use this when new goods arrive. The quantity is added to the product's stock.
+                    </p>
+                    <p class="text-muted" th:if="${operation == 'out'}">
+                        Use this for damaged, lost or internally used goods. Sales are handled by orders,
+                        so do not use it for customer sales.
+                    </p>
+
+                    <!-- Messages that belong to the whole form -->
+                    <div class="alert alert-danger" role="alert" th:each="err : ${#fields.globalErrors()}"
+                         th:text="${err}">Error</div>
+
+                    <form th:action="@{/stock/{op}(op=${operation})}" th:object="${stockForm}" method="post">
+
+                        <div class="mb-3">
+                            <label for="productId" class="form-label">Product <span class="text-danger">*</span></label>
+                            <select id="productId" class="form-select" th:field="*{productId}"
+                                    th:errorclass="is-invalid" required>
+                                <option value="">-- Select product --</option>
+                                <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.label}">Product</option>
+                            </select>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('productId')}"
+                                 th:errors="*{productId}">Error</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="quantity" class="form-label">Quantity <span class="text-danger">*</span></label>
+                            <input type="number" min="1" id="quantity" class="form-control" th:field="*{quantity}"
+                                   th:errorclass="is-invalid" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('quantity')}"
+                                 th:errors="*{quantity}">Error</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="reason" class="form-label">
+                                Reason <span class="text-danger" th:if="${operation == 'out'}">*</span>
+                            </label>
+                            <textarea id="reason" class="form-control" rows="2" th:field="*{reason}"
+                                      th:errorclass="is-invalid" maxlength="255" th:required="${operation == 'out'}"
+                                      th:placeholder="${operation == 'in'} ? 'For example: purchase from supplier' : 'For example: damaged in storage'"></textarea>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('reason')}"
+                                 th:errors="*{reason}">Error</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>Save
+                        </button>
+                        <a th:href="@{/stock}" class="btn btn-outline-secondary">Cancel</a>
+                    </form>
+
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

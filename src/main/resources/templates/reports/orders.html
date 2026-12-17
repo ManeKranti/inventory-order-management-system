@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order History Report')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar('reports')}"></div>
+
+    <div class="app-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h1 class="h3 mb-0"><i class="bi bi-receipt me-2 text-info"></i>Order History Report</h1>
+                <a th:href="@{/reports}" class="btn btn-outline-secondary no-print">
+                    <i class="bi bi-arrow-left me-1"></i>All reports
+                </a>
+            </div>
+
+            <!-- Filters -->
+            <form th:action="@{/reports/orders}" method="get" class="card card-body shadow-sm mb-3 no-print">
+                <div class="row g-2 align-items-end">
+                    <div class="col-6 col-md-3">
+                        <label for="from" class="form-label mb-1">From</label>
+                        <input type="date" id="from" name="from" class="form-control" th:value="${report.from}">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="to" class="form-label mb-1">To</label>
+                        <input type="date" id="to" name="to" class="form-control" th:value="${report.to}">
+                    </div>
+                    <div class="col-12 col-md-2">
+                        <label for="status" class="form-label mb-1">Status</label>
+                        <select id="status" name="status" class="form-select">
+                            <option value="">All</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                    th:selected="${report.status != null and report.status == s}">STATUS</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4 d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Show</button>
+                        <a th:href="@{/reports/orders}" class="btn btn-outline-secondary">Reset</a>
+                        <a th:href="@{/reports/orders/csv(from=${report.from},to=${report.to},status=${report.status})}"
+                           class="btn btn-outline-success"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+                        <button type="button" class="btn btn-outline-dark" onclick="window.print()">
+                            <i class="bi bi-printer me-1"></i>Print</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Summary -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #0d6efd;">
+                        <div class="card-body">
+                            <div class="text-muted small">Orders (all statuses)</div>
+                            <div class="h4 mb-0" th:text="${report.totalOrders}">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #dc3545;">
+                        <div class="card-body">
+                            <div class="text-muted small">Cancelled</div>
+                            <div class="h4 mb-0" th:text="${report.cancelledOrders}">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #ffc107;">
+                        <div class="card-body">
+                            <div class="text-muted small">Discounts (not cancelled)</div>
+                            <div class="h4 mb-0">&#8377; <span
+                                    th:text="${#numbers.formatDecimal(report.discount, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #198754;">
+                        <div class="card-body">
+                            <div class="text-muted small">Net sales (not cancelled)</div>
+                            <div class="h4 mb-0">&#8377; <span
+                                    th:text="${#numbers.formatDecimal(report.netSales, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Per status -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h2 class="h5 mb-0"><i class="bi bi-list-check me-2"></i>Orders per status</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Status</th>
+                            <th class="text-end">Orders</th>
+                            <th class="text-end">Total amount</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="s : ${report.statusRows}">
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${s.status.name() == 'DELIVERED'} ? 'text-bg-success' : (${s.status.name() == 'CANCELLED'} ? 'text-bg-danger' : (${s.status.name() == 'SHIPPED'} ? 'text-bg-primary' : (${s.status.name() == 'CONFIRMED'} ? 'text-bg-info' : 'text-bg-warning')))"
+                                      th:text="${s.status}">STATUS</span>
+                            </td>
+                            <td class="text-end" th:text="${s.count}">0</td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(s.total, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(report.statusRows)}">
+                            <td colspan="3" class="text-center text-muted py-3">No orders found.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Orders -->
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Order number</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Status</th>
+                            <th>Created by</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${report.orders.content}">
+                            <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.orderNumber}">ORD</a></td>
+                            <td th:text="${#temporals.format(o.orderDate, 'dd MMM yyyy HH:mm')}">Date</td>
+                            <td th:text="${o.customerName}">Customer</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${o.status.name() == 'DELIVERED'} ? 'text-bg-success' : (${o.status.name() == 'CANCELLED'} ? 'text-bg-danger' : (${o.status.name() == 'SHIPPED'} ? 'text-bg-primary' : (${o.status.name() == 'CONFIRMED'} ? 'text-bg-info' : 'text-bg-warning')))"
+                                      th:text="${o.status}">STATUS</span>
+                            </td>
+                            <td th:text="${o.createdByName}">User</td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(report.orders.content)}">
+                            <td colspan="6" class="text-center text-muted py-4">No orders found.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2 no-print">
+                    <small class="text-muted"
+                           th:text="'Showing ' + ${#lists.size(report.orders.content)} + ' of ' + ${report.orders.totalElements} + ' orders'">
+                        Showing 0 of 0 orders</small>
+
+                    <nav th:if="${report.orders.totalPages > 1}" aria-label="Order pages">
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item" th:classappend="${report.orders.first} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/reports/orders(from=${report.from},to=${report.to},status=${report.status},page=${report.orders.page - 1})}">Previous</a>
+                            </li>
+                            <li class="page-item" th:each="i : ${#numbers.sequence(0, report.orders.totalPages - 1)}"
+                                th:classappend="${i == report.orders.page} ? 'active'">
+                                <a class="page-link"
+                                   th:href="@{/reports/orders(from=${report.from},to=${report.to},status=${report.status},page=${i})}"
+                                   th:text="${i + 1}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${report.orders.last} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/reports/orders(from=${report.from},to=${report.to},status=${report.status},page=${report.orders.page + 1})}">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

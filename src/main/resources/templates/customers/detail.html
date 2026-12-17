@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer Details')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar('customers')}"></div>
+
+    <div class="app-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h1 class="h3 mb-0"><i class="bi bi-person me-2 text-primary"></i>Customer Details</h1>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/customers}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back to customers
+                    </a>
+                    <a th:href="@{/orders/new(customerId=${customer.id})}" class="btn btn-success">
+                        <i class="bi bi-cart-plus me-1"></i>New order
+                    </a>
+                    <a th:if="${isAdmin}" th:href="@{/customers/{id}/edit(id=${customer.id})}" class="btn btn-primary">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h2 class="h4" th:text="${customer.name}">Customer name</h2>
+                            <dl class="row mb-0">
+                                <dt class="col-sm-3">Phone</dt>
+                                <dd class="col-sm-9" th:text="${customer.phone}">Phone</dd>
+
+                                <dt class="col-sm-3">Email</dt>
+                                <dd class="col-sm-9" th:text="${customer.email != null} ? ${customer.email} : 'Not set'">Email</dd>
+
+                                <dt class="col-sm-3">City</dt>
+                                <dd class="col-sm-9" th:text="${customer.city != null} ? ${customer.city} : 'Not set'">City</dd>
+
+                                <dt class="col-sm-3">Address</dt>
+                                <dd class="col-sm-9" th:text="${customer.address != null} ? ${customer.address} : 'Not set'">Address</dd>
+
+                                <dt class="col-sm-3">Customer since</dt>
+                                <dd class="col-sm-9 mb-0"
+                                    th:text="${#temporals.format(customer.createdAt, 'dd MMM yyyy')}">Date</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <p class="text-muted mb-1">Total orders</p>
+                            <p class="display-6 mb-3" th:text="${history.totalOrders}">0</p>
+                            <p class="text-muted mb-1">Total spent (cancelled orders not counted)</p>
+                            <p class="h4 mb-0">&#8377; <span
+                                    th:text="${#numbers.formatDecimal(history.totalSpent, 1, 'COMMA', 2, 'POINT')}">0.00</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h2 class="h5 mb-0"><i class="bi bi-receipt me-2"></i>Order history</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Order number</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Created by</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${history.orders}">
+                            <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.orderNumber}">ORD</a></td>
+                            <td th:text="${#temporals.format(o.orderDate, 'dd MMM yyyy HH:mm')}">Date</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${o.status.name() == 'DELIVERED'} ? 'text-bg-success' : (${o.status.name() == 'CANCELLED'} ? 'text-bg-danger' : (${o.status.name() == 'SHIPPED'} ? 'text-bg-primary' : (${o.status.name() == 'CONFIRMED'} ? 'text-bg-info' : 'text-bg-warning')))"
+                                      th:text="${o.status}">STATUS</span>
+                            </td>
+                            <td th:text="${o.createdByName}">User</td>
+                            <td class="text-end">&#8377; <span
+                                    th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(history.orders)}">
+                            <td colspan="5" class="text-center text-muted py-3">This customer has no orders yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

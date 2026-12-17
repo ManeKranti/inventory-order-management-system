@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categories')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar('categories')}"></div>
+
+    <div class="app-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h1 class="h3 mb-0"><i class="bi bi-tags me-2 text-primary"></i>Categories</h1>
+                <a th:href="@{/categories/new}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Add Category
+                </a>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th class="text-center">Active products</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${categories}">
+                            <td class="fw-semibold" th:text="${c.name}">Name</td>
+                            <td class="text-muted" th:text="${c.description}">Description</td>
+                            <td class="text-center">
+                                <a th:href="@{/products(categoryId=${c.id})}" class="badge text-bg-primary text-decoration-none"
+                                   th:text="${c.productCount}" title="View the products of this category">0</a>
+                            </td>
+                            <td class="text-end table-actions">
+                                <a th:href="@{/categories/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-primary"
+                                   title="Edit"><i class="bi bi-pencil"></i></a>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                                        data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                        data-delete-hint="A category can only be deleted when no product uses it."
+                                        th:attr="data-delete-url=@{/categories/{id}/delete(id=${c.id})},data-delete-name=${c.name}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(categories)}">
+                            <td colspan="4" class="text-center text-muted py-4">No categories yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: deleteModal}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

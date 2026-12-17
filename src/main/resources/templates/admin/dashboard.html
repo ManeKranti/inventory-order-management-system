@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar('dashboard')}"></div>
+
+    <div class="app-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: messages}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div>
+                    <h1 class="h3 mb-0"><i class="bi bi-speedometer2 me-2 text-primary"></i>Admin Dashboard</h1>
+                    <p class="text-muted mb-0">
+                        Welcome back, <strong th:text="${currentUser.fullName}">Admin</strong>.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/orders/new}" class="btn btn-primary"><i class="bi bi-cart-plus me-1"></i>New Order</a>
+                    <a th:href="@{/products/new}" class="btn btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>Add Product</a>
+                    <a th:href="@{/stock/in}" class="btn btn-outline-success"><i class="bi bi-box-arrow-in-down me-1"></i>Stock In</a>
+                    <a th:href="@{/customers/new}" class="btn btn-outline-secondary"><i class="bi bi-person-plus me-1"></i>Add Customer</a>
+                </div>
+            </div>
+
+            <!-- Summary cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #0d6efd;">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon"><i class="bi bi-box"></i></div>
+                            <div>
+                                <div class="text-muted small">Products</div>
+                                <div class="h4 mb-0" th:text="${dashboard.totalProducts}">0</div>
+                            </div>
+                        </div>
+                        <a th:href="@{/products}" class="stretched-link" aria-label="Products"></a>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #6f42c1;">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon"><i class="bi bi-tags"></i></div>
+                            <div>
+                                <div class="text-muted small">Categories</div>
+                                <div class="h4 mb-0" th:text="${dashboard.totalCategories}">0</div>
+                            </div>
+                        </div>
+                        <a th:href="@{/categories}" class="stretched-link" aria-label="Categories"></a>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #fd7e14;">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon"><i class="bi bi-truck"></i></div>
+                            <div>
+                                <div class="text-muted small">Suppliers</div>
+                                <div class="h4 mb-0" th:text="${dashboard.totalSuppliers}">0</div>
+                            </div>
+                        </div>
+                        <a th:href="@{/suppliers}" class="stretched-link" aria-label="Suppliers"></a>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #0dcaf0;">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon"><i class="bi bi-people"></i></div>
+                            <div>
+                                <div class="text-muted small">Customers</div>
+                                <div class="h4 mb-0" th:text="${dashboard.totalCustomers}">0</div>
+                            </div>
+                        </div>
+                        <a th:href="@{/customers}" class="stretched-link" aria-label="Customers"></a>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #198754;">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon"><i class="bi bi-receipt"></i></div>
+                            <div>
+                                <div class="text-muted small">Orders</div>
+                                <div class="h4 mb-0" th:text="${dashboard.totalOrders}">0</div>
+                            </div>
+                        </div>
+                        <a th:href="@{/orders}" class="stretched-link" aria-label="Orders"></a>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #198754;">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon"><i class="bi bi-currency-rupee"></i></div>
+                            <div>
+                                <div class="text-muted small">Total Sales</div>
+                                <div class="h4 mb-0">&#8377; <span
+                                        th:text="${#numbers.formatDecimal(dashboard.totalSales, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #ffc107;">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+                            <div>
+                                <div class="text-muted small">Pending Orders</div>
+                                <div class="h4 mb-0" th:text="${dashboard.pendingOrders}">0</div>
+                            </div>
+                        </div>
+                        <a th:href="@{/orders(status='PENDING')}" class="stretched-link" aria-label="Pending orders"></a>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card stat-card shadow-sm h-100" style="--stat-color: #dc3545;">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+                            <div>
+                                <div class="text-muted small">Low Stock Products</div>
+                                <div class="h4 mb-0">
+                                    <span th:text="${dashboard.lowStockCount}">0</span>
+                                    <small class="text-muted fs-6" th:if="${dashboard.outOfStockCount > 0}"
+                                           th:text="'(' + ${dashboard.outOfStockCount} + ' out of stock)'"></small>
+                                </div>
+                            </div>
+                        </div>
+                        <a th:href="@{/stock/low}" class="stretched-link" aria-label="Low stock"></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="row g-3 mb-4">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white">
+                            <h2 class="h5 mb-0"><i class="bi bi-bar-chart me-2"></i>Sales in the last 30 days</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-box">
+                                <canvas id="salesChart"
+                                        th:attr="data-labels=${#strings.listJoin(dashboard.salesLabels, ',')},data-values=${#strings.listJoin(dashboard.salesValues, ',')}"></canvas>
+                            </div>
+                            <p class="text-muted small mb-0 mt-2">Cancelled orders are not counted.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white">
+                            <h2 class="h5 mb-0"><i class="bi bi-pie-chart me-2"></i>Orders by status</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-box">
+                                <canvas id="statusChart"
+                                        th:attr="data-labels=${#strings.listJoin(dashboard.statusLabels, ',')},data-values=${#strings.listJoin(dashboard.statusValues, ',')}"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent orders and low stock -->
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h2 class="h5 mb-0"><i class="bi bi-clock-history me-2"></i>Recent orders</h2>
+                            <a th:href="@{/orders}" class="small">View all</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Customer</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="o : ${dashboard.recentOrders}">
+                                    <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.orderNumber}">ORD</a></td>
+                                    <td th:text="${o.customerName}">Customer</td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${o.status.name() == 'DELIVERED'} ? 'text-bg-success' : (${o.status.name() == 'CANCELLED'} ? 'text-bg-danger' : (${o.status.name() == 'SHIPPED'} ? 'text-bg-primary' : (${o.status.name() == 'CONFIRMED'} ? 'text-bg-info' : 'text-bg-warning')))"
+                                              th:text="${o.status}">STATUS</span>
+                                    </td>
+                                    <td class="text-end">&#8377; <span
+                                            th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(dashboard.recentOrders)}">
+                                    <td colspan="4" class="text-center text-muted py-3">No orders yet.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h2 class="h5 mb-0"><i class="bi bi-exclamation-triangle me-2 text-warning"></i>Low stock</h2>
+                            <a th:href="@{/stock/low}" class="small">View all</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Product</th>
+                                    <th class="text-center">In stock</th>
+                                    <th class="text-center">Min</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="p : ${dashboard.lowStockProducts}">
+                                    <td>
+                                        <a th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Product</a>
+                                        <div class="small text-muted" th:text="${p.sku}">SKU</div>
+                                    </td>
+                                    <td class="text-center"><span class="badge bg-danger" th:text="${p.quantity}">0</span></td>
+                                    <td class="text-center" th:text="${p.minStockLevel}">5</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(dashboard.lowStockProducts)}">
+                                    <td colspan="3" class="text-center text-muted py-3">No product is low on stock.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>

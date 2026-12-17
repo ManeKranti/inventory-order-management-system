@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('User')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/layout :: sidebar('users')}"></div>
+
+    <div class="app-main">
+        <div th:replace="~{fragments/layout :: topbar}"></div>
+
+        <main class="app-content">
+            <h1 class="h3 mb-3">
+                <i class="bi bi-person-gear me-2 text-primary"></i>
+                <span th:text="${editMode} ? 'Edit User' : 'Add User'">User</span>
+            </h1>
+
+            <div class="card shadow-sm" style="max-width: 760px;">
+                <div class="card-body p-4">
+
+                    <!-- Messages that belong to the whole form -->
+                    <div class="alert alert-danger" role="alert" th:each="err : ${#fields.globalErrors()}"
+                         th:text="${err}">Error</div>
+
+                    <form th:action="${editMode} ? @{/users/{id}(id=${userId})} : @{/users}"
+                          th:object="${userForm}" method="post">
+
+                        <div class="row g-3">
+
+                            <!-- The username is typed once and cannot be changed later -->
+                            <div class="col-md-6" th:if="${!editMode}">
+                                <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                                <input type="text" id="username" class="form-control" th:field="*{username}"
+                                       th:errorclass="is-invalid" maxlength="50" required autofocus autocomplete="off">
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('username')}"
+                                     th:errors="*{username}">Error</div>
+                            </div>
+                            <div class="col-md-6" th:if="${editMode}">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control" th:value="${targetUser.username}" disabled>
+                                <div class="form-text">The username cannot be changed.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="fullName" class="form-label">Full name <span class="text-danger">*</span></label>
+                                <input type="text" id="fullName" class="form-control" th:field="*{fullName}"
+                                       th:errorclass="is-invalid" maxlength="100" required>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}"
+                                     th:errors="*{fullName}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                                <input type="email" id="email" class="form-control" th:field="*{email}"
+                                       th:errorclass="is-invalid" maxlength="100" required>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}"
+                                     th:errors="*{email}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="tel" id="phone" class="form-control" th:field="*{phone}"
+                                       th:errorclass="is-invalid" maxlength="20">
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phone')}"
+                                     th:errors="*{phone}">Error</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="roleName" class="form-label">Role <span class="text-danger">*</span></label>
+                                <select id="roleName" class="form-select" th:field="*{roleName}"
+                                        th:errorclass="is-invalid" required>
+                                    <option value="">-- Select role --</option>
+                                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r}">ROLE</option>
+                                </select>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('roleName')}"
+                                     th:errors="*{roleName}">Error</div>
+                            </div>
+
+                            <!-- The password is only typed when a user is created -->
+                            <th:block th:if="${!editMode}">
+                                <div class="col-md-6">
+                                    <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                                    <input type="password" id="password" class="form-control" th:field="*{password}"
+                                           th:errorclass="is-invalid" maxlength="100" required autocomplete="new-password">
+                                    <div class="form-text">8 to 100 characters, with at least one letter and one digit.</div>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}"
+                                         th:errors="*{password}">Error</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="confirmPassword" class="form-label">Confirm password <span class="text-danger">*</span></label>
+                                    <input type="password" id="confirmPassword" class="form-control" th:field="*{confirmPassword}"
+                                           th:errorclass="is-invalid" maxlength="100" required autocomplete="new-password">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('passwordConfirmed')}"
+                                         th:errors="*{passwordConfirmed}">Error</div>
+                                </div>
+                            </th:block>
+
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Save
+                            </button>
+                            <a th:href="@{/users}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
