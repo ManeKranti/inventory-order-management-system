@@ -96,8 +96,7 @@ inventory-order-management
 - `docs/SETUP_GUIDE.md`: installation, database setup, Eclipse import, running, troubleshooting
 - `docs/API_DOCUMENTATION.md`: every REST endpoint with examples
 - `docs/WORKFLOW.md`: architecture, database design and the business workflows
-- `docs/RESUME_DESCRIPTION.md`: a resume-ready project description
-- `docs/INTERVIEW_QUESTIONS.md`: interview questions and answers based on this project
+
 
 ## Running the tests
 
